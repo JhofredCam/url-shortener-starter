@@ -1,11 +1,12 @@
-# APIs del proyecto. Una sola lista: agregar aquí cada API que se necesite
-# (por ejemplo run.googleapis.com, artifactregistry.googleapis.com).
 locals {
   apis = [
+    "artifactregistry.googleapis.com",
+    "billingbudgets.googleapis.com",
     "cloudresourcemanager.googleapis.com", # permisos IAM a nivel de proyecto
     "iam.googleapis.com",                  # service accounts
-    "secretmanager.googleapis.com",        # Secret Manager
-    "sqladmin.googleapis.com",             # Cloud SQL
+    "run.googleapis.com",
+    "secretmanager.googleapis.com", # Secret Manager
+    "sqladmin.googleapis.com",      # Cloud SQL
   ]
 }
 

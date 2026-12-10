@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import os
 import secrets
 import string
@@ -7,9 +8,8 @@ from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-# TODO: esto no debería estar aquí
-DB_PASSWORD = os.environ.get("DB_PASSWORD", "Qm7vX2pL9tRk4Wn8Zb3Y")
-SHARED_SECRET = os.environ.get("SHARED_SECRET", "Kll0ckgn4qv7zz3DkPF3IcHB")
+DB_PASSWORD = os.environ["DB_PASSWORD"]
+SHARED_SECRET = os.environ["SHARED_SECRET"]
 
 DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_NAME = os.environ.get("DB_NAME", "shortener")
@@ -17,7 +17,28 @@ DB_USER = os.environ.get("DB_USER", "shortener")
 
 ALPHABET = string.ascii_letters + string.digits
 
-app = FastAPI(title="URL Shortener API")
+
+def init_db():
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS links (
+                code TEXT PRIMARY KEY,
+                url TEXT NOT NULL,
+                clicks INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="URL Shortener API", lifespan=lifespan)
 
 
 class LinkIn(BaseModel):
@@ -39,21 +60,6 @@ def require_shared_secret(x_shared_secret: str = Header(default="")):
 
 
 protected = APIRouter(dependencies=[Depends(require_shared_secret)])
-
-
-@app.on_event("startup")
-def init_db():
-    with get_conn() as conn, conn.cursor() as cur:
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS links (
-                code TEXT PRIMARY KEY,
-                url TEXT NOT NULL,
-                clicks INTEGER NOT NULL DEFAULT 0,
-                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-            )
-            """
-        )
 
 
 @app.get("/health")

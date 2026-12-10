@@ -1,5 +1,6 @@
 import os
 import sys
+import asyncio
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -61,3 +62,62 @@ def test_unreachable_backend_gives_502(monkeypatch):
 
     monkeypatch.setattr(main, "call_backend", down)
     assert client.get("/api/links").status_code == 502
+
+
+def test_backend_request_includes_identity_and_shared_secret(monkeypatch):
+    captured = {}
+
+    class FakeAsyncClient:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def request(self, method, url, **kwargs):
+            captured.update(kwargs)
+            return httpx.Response(200, content=b"[]")
+
+    monkeypatch.setattr(main, "get_backend_identity_token", lambda: "test-identity-token")
+    monkeypatch.setattr(main, "BACKEND_URL", "https://backend.test")
+    monkeypatch.setattr(main.httpx, "AsyncClient", FakeAsyncClient)
+
+    response = asyncio.run(main.call_backend("GET", "/links"))
+
+    assert response.status_code == 200
+    assert captured["headers"]["authorization"] == "Bearer " + "test-identity-token"
+    assert captured["headers"]["x-shared-secret"] == main.SHARED_SECRET
+
+
+def test_local_backend_request_does_not_fetch_identity_token(monkeypatch):
+    captured = {}
+
+    class FakeAsyncClient:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def request(self, method, url, **kwargs):
+            captured.update(kwargs)
+            return httpx.Response(200, content=b"[]")
+
+    monkeypatch.setattr(
+        main,
+        "get_backend_identity_token",
+        lambda: (_ for _ in ()).throw(AssertionError("identity token should not be fetched locally")),
+    )
+    monkeypatch.setattr(main, "BACKEND_URL", "http://backend.test")
+    monkeypatch.setattr(main.httpx, "AsyncClient", FakeAsyncClient)
+
+    response = asyncio.run(main.call_backend("GET", "/links"))
+
+    assert response.status_code == 200
+    assert "authorization" not in captured["headers"]
