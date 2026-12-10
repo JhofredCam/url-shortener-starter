@@ -2,4 +2,4 @@
 # El autocalificador lo lee para encontrar tu despliegue.
 
 project_id: "bim-gcp"      # ID del proyecto de Google Cloud donde lo desplegaste
-frontend_url: ""    # URL pública del frontend (la que abre una persona en el navegador)
+frontend_url: "https://shortener-frontend-famgtb77sa-uc.a.run.app"    # URL pública del frontend (la que abre una persona en el navegador)

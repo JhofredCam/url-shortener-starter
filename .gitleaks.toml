@@ -1,0 +1,11 @@
+title = "Configuración de Gitleaks para el repositorio"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Excluye el autocalificador (contiene valores trampa de la rúbrica) y valores ficticios de pruebas."
+paths = [
+  '''^autocalificador/''',
+  '''^app/(backend|frontend)/tests/conftest\.py$''',
+]

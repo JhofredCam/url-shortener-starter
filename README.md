@@ -335,3 +335,13 @@ incluye revisiones adicionales a las de la tabla. Sacar 100 en el autocalificado
 garantiza la nota final.
 
 Al terminar la evaluación, el proyecto se borra (sección 5).
+
+---
+
+## Uso de IA
+
+Para el desarrollo de este proyecto se utilizaron herramientas de inteligencia artificial como apoyo de ingeniería, validando manualmente cada cambio y resultado en Google Cloud y en pruebas locales:
+
+- **Claude (Opus 5.5, mediante Claude Code y Kiro CLI):** apoyo en el diseño inicial de módulos Terraform (Cloud SQL, Secret Manager, IAM y Cloud Run) y en la revisión independiente de seguridad, consistencia y cumplimiento de la rúbrica.
+- **GitHub Copilot:** sugerencias para la autenticación de llamadas del frontend hacia Cloud Run privado mediante tokens de identidad de Google y revisión automática de Pull Requests.
+- **Google Antigravity (Gemini):** asistencia en la integración final, actualización de dependencias sin vulnerabilidades, creación de los `Dockerfile`, configuración del pipeline de GitHub Actions y verificación end-to-end del despliegue.
