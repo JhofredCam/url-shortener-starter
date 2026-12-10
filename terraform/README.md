@@ -25,3 +25,9 @@ de Google con `BACKEND_URL` como audiencia, además de la cabecera `X-Shared-Sec
 
 Desde la raíz del repositorio, revisa `terraform -chdir=terraform plan` antes de aplicar. Los outputs
 `frontend_url` y `backend_url` aparecen cuando Terraform crea ambos servicios.
+
+Para recrear toda la infraestructura desde cero tras un `terraform destroy` (cuando Artifact Registry aún no tiene imágenes):
+
+1. Aplica primero la base compartida sin Cloud Run: `terraform -chdir=terraform apply -var="cloud_run_deployment=null"`.
+2. Construye y publica las imágenes `linux/amd64` en el repositorio `shortener` (`us-docker.pkg.dev/<project_id>/shortener/{backend,frontend}`).
+3. Actualiza los digests `sha256:…` en `cloud_run.auto.tfvars.json` y ejecuta `terraform -chdir=terraform apply`.
