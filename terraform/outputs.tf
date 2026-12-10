@@ -41,3 +41,28 @@ output "frontend_service_account" {
   description = "Service account con la que debe correr el frontend."
   value       = google_service_account.frontend.email
 }
+
+output "artifact_registry_url" {
+  description = "Ruta del repositorio Docker del acortador."
+  value       = google_artifact_registry_repository.shortener.registry_uri
+}
+
+output "frontend_url" {
+  description = "URL HTTPS pública del frontend."
+  value       = one(google_cloud_run_v2_service.frontend[*].uri)
+}
+
+output "backend_url" {
+  description = "URL HTTPS del backend protegido por IAM."
+  value       = one(google_cloud_run_v2_service.backend[*].uri)
+}
+
+output "frontend_service_name" {
+  description = "Nombre del servicio Cloud Run del frontend."
+  value       = one(google_cloud_run_v2_service.frontend[*].name)
+}
+
+output "backend_service_name" {
+  description = "Nombre del servicio Cloud Run del backend."
+  value       = one(google_cloud_run_v2_service.backend[*].name)
+}

@@ -1,6 +1,7 @@
 variable "project_id" {
   description = "ID del proyecto de Google Cloud donde se despliega todo."
   type        = string
+  default     = "bim-gcp"
 }
 
 variable "region" {

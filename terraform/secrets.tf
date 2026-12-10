@@ -1,14 +1,13 @@
 # Secretos de la aplicación.
 #
-# Los valores NO los escribe nadie: los genera Terraform con random_password y se guardan en
-# Secret Manager. Ojo: quedan también en el state, por eso el bucket del state debe ser privado.
+# Los valores efímeros se escriben en Secret Manager sin guardarse en el estado.
 
-resource "random_password" "db" {
+ephemeral "random_password" "db" {
   length  = 32
   special = false
 }
 
-resource "random_password" "shared" {
+ephemeral "random_password" "shared" {
   length  = 32
   special = false
 }
@@ -22,12 +21,19 @@ resource "google_secret_manager_secret" "db_password" {
     auto {}
   }
 
-  depends_on = [google_project_service.apis]
+  depends_on = [google_project_service.apis["secretmanager.googleapis.com"]]
 }
 
 resource "google_secret_manager_secret_version" "db_password" {
-  secret      = google_secret_manager_secret.db_password.id
-  secret_data = random_password.db.result
+  secret                 = google_secret_manager_secret.db_password.id
+  secret_data_wo         = ephemeral.random_password.db.result
+  secret_data_wo_version = 1
+}
+
+# El usuario de PostgreSQL reutiliza la versión almacenada si un apply se reintenta.
+ephemeral "google_secret_manager_secret_version" "db_password" {
+  secret  = google_secret_manager_secret.db_password.secret_id
+  version = google_secret_manager_secret_version.db_password.version
 }
 
 # --- Secreto compartido frontend <-> backend (env SHARED_SECRET de ambos) ---
@@ -39,10 +45,11 @@ resource "google_secret_manager_secret" "shared_secret" {
     auto {}
   }
 
-  depends_on = [google_project_service.apis]
+  depends_on = [google_project_service.apis["secretmanager.googleapis.com"]]
 }
 
 resource "google_secret_manager_secret_version" "shared_secret" {
-  secret      = google_secret_manager_secret.shared_secret.id
-  secret_data = random_password.shared.result
+  secret                 = google_secret_manager_secret.shared_secret.id
+  secret_data_wo         = ephemeral.random_password.shared.result
+  secret_data_wo_version = 1
 }

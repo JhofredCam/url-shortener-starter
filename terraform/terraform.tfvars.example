@@ -1,5 +1,5 @@
 # Copia este archivo como terraform.tfvars (está en .gitignore) y pon tus valores.
 # Aquí NUNCA van contraseñas ni secretos: esos los genera Terraform y los guarda en Secret Manager.
 
-project_id = "mi-proyecto-123"
+project_id = "bim-gcp"
 region     = "us-central1"

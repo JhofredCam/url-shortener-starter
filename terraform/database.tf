@@ -33,7 +33,7 @@ resource "google_sql_database_instance" "main" {
     }
   }
 
-  depends_on = [google_project_service.apis]
+  depends_on = [google_project_service.apis["sqladmin.googleapis.com"]]
 }
 
 resource "google_sql_database" "app" {
@@ -42,7 +42,8 @@ resource "google_sql_database" "app" {
 }
 
 resource "google_sql_user" "app" {
-  name     = "shortener"
-  instance = google_sql_database_instance.main.name
-  password = random_password.db.result # la misma que está en el secreto shortener-db-password
+  name                = "shortener"
+  instance            = google_sql_database_instance.main.name
+  password_wo         = ephemeral.google_secret_manager_secret_version.db_password.secret_data
+  password_wo_version = tonumber(google_secret_manager_secret_version.db_password.version)
 }
