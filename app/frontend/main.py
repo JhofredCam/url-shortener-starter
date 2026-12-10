@@ -3,14 +3,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 import httpx
-from google.auth.exceptions import GoogleAuthError
 from fastapi import FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
+from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import Request as GoogleAuthRequest
 from google.oauth2 import id_token
 
-# TODO: esto no debería estar aquí
-SHARED_SECRET = os.environ.get("SHARED_SECRET", "Kll0ckgn4qv7zz3DkPF3IcHB")
+SHARED_SECRET = os.environ["SHARED_SECRET"]
 BACKEND_URL = os.environ["BACKEND_URL"].rstrip("/")
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -26,7 +26,7 @@ async def call_backend(method: str, path: str, **kwargs) -> httpx.Response | Non
     headers = {"x-shared-secret": SHARED_SECRET, **kwargs.pop("headers", {})}
     try:
         if BACKEND_URL.startswith("https://"):
-            identity_token = get_backend_identity_token()
+            identity_token = await run_in_threadpool(get_backend_identity_token)
             headers["authorization"] = "Bearer " + identity_token
         async with httpx.AsyncClient(timeout=15) as client:
             return await client.request(method, BACKEND_URL + path, headers=headers, **kwargs)
