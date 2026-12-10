@@ -140,7 +140,7 @@ Notas:
 
 ## 4. Lo que tienes que hacer
 
-**Requisitos previos:** una cuenta de Google Cloud con facturación, `gcloud`, `terraform` (≥ 1.9), `git` y
+**Requisitos previos:** una cuenta de Google Cloud con facturación, `gcloud`, `terraform` (≥ 1.11), `git` y
 una cuenta de GitHub. Para que Terraform pueda actuar en tu nombre, ejecuta una vez
 `gcloud auth application-default login`.
 
